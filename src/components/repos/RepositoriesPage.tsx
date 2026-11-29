@@ -14,6 +14,7 @@ import {
   Lock,
   Globe,
   Settings,
+  X,
 } from 'lucide-react';
 import type { Repo } from '../../types';
 import { api } from '../../services/api';
@@ -23,6 +24,7 @@ import './RepositoriesPage.css';
 export const RepositoriesPage: React.FC = () => {
   const [allRepos, setAllRepos] = useState<Repo[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [dropdownSearch, setDropdownSearch] = useState('');
   const [showAddMenu, setShowAddMenu] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [confirmDisconnectId, setConfirmDisconnectId] = useState<string | null>(null);
@@ -43,6 +45,13 @@ export const RepositoriesPage: React.FC = () => {
 
   const monitoredRepos = allRepos.filter((r) => r.monitored);
   const availableRepos = allRepos.filter((r) => !r.monitored);
+
+  const filteredAvailable = availableRepos.filter(
+    (r) =>
+      r.name.toLowerCase().includes(dropdownSearch.toLowerCase()) ||
+      r.fullName.toLowerCase().includes(dropdownSearch.toLowerCase()) ||
+      r.language.toLowerCase().includes(dropdownSearch.toLowerCase())
+  );
 
   const filteredMonitored = monitoredRepos.filter(
     (r) =>
@@ -100,14 +109,40 @@ export const RepositoriesPage: React.FC = () => {
               <div className="repo-add-dropdown" role="menu">
                 <div className="dropdown-head">
                   <span className="head-title">GitHub Repositories</span>
-                  <span className="head-badge">{availableRepos.length} available</span>
+                  <span className="head-badge">
+                    {dropdownSearch ? `${filteredAvailable.length} of ${availableRepos.length}` : `${availableRepos.length} available`}
+                  </span>
+                </div>
+
+                <div className="dropdown-search-box">
+                  <Search size={14} className="dropdown-search-icon" />
+                  <input
+                    type="text"
+                    className="dropdown-search-input"
+                    placeholder="Search repositories..."
+                    value={dropdownSearch}
+                    onChange={(e) => setDropdownSearch(e.target.value)}
+                    autoFocus
+                  />
+                  {dropdownSearch && (
+                    <button
+                      type="button"
+                      className="dropdown-search-clear"
+                      onClick={() => setDropdownSearch('')}
+                      aria-label="Clear search"
+                    >
+                      <X size={12} />
+                    </button>
+                  )}
                 </div>
 
                 <div className="dropdown-items-list">
-                  {availableRepos.length === 0 ? (
-                    <div className="dropdown-empty-msg">All available repositories are connected.</div>
+                  {filteredAvailable.length === 0 ? (
+                    <div className="dropdown-empty-msg">
+                      {dropdownSearch ? `No repositories matching "${dropdownSearch}"` : 'All available repositories are connected.'}
+                    </div>
                   ) : (
-                    availableRepos.map((repo) => (
+                    filteredAvailable.map((repo) => (
                       <button
                         key={repo.id}
                         type="button"
@@ -115,7 +150,7 @@ export const RepositoriesPage: React.FC = () => {
                         onClick={() => handleConnectRepo(repo.id)}
                       >
                         <div className="repo-btn-info">
-                          <strong className="repo-btn-name">{repo.fullName}</strong>
+                          <strong className="repo-btn-name" title={repo.fullName}>{repo.fullName}</strong>
                           <span className="repo-btn-meta">
                             {repo.language} {repo.hasWorkflows ? '• CI Workflow detected' : ''}
                           </span>

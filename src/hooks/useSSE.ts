@@ -105,6 +105,16 @@ export function useRunSSE(runId: string | undefined, onEvent: SSECallback): void
         }
       });
 
+      // Listen for live terminal logs
+      eventSource.addEventListener('terminal_log', (e: MessageEvent) => {
+        try {
+          const data = JSON.parse(e.data);
+          savedCallback.current('terminal_log', data);
+        } catch (err) {
+          console.error('[SSE] Failed to parse terminal_log payload:', err);
+        }
+      });
+
       eventSource.onerror = (err) => {
         console.warn(`[SSE] Run #${runId} stream connection error:`, err);
       };

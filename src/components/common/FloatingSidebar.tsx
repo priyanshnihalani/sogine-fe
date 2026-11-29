@@ -115,7 +115,7 @@ export const FloatingSidebar: React.FC = () => {
           <Zap size={20} strokeWidth={isUsage ? 2.2 : 1.8} />
           <span className="dock-tooltip">
             <span className="tooltip-title">Token Usage</span>
-            <span className="tooltip-desc">Gemini & Groq analytics</span>
+            <span className="tooltip-desc">Gemini BYOK analytics</span>
           </span>
         </Link>
 

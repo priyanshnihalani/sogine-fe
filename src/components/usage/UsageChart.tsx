@@ -93,7 +93,8 @@ export const UsageChart: React.FC<UsageChartProps> = ({ data, dailyLimit }) => {
 
           {/* Bars */}
           {data.map((day, idx) => {
-            const barHeight = Math.max(4, (day.used / maxUsed) * plotHeight);
+            const isZero = day.used === 0;
+            const barHeight = isZero ? 2 : Math.max(4, (day.used / maxUsed) * plotHeight);
             const x = idx * slotWidth + (slotWidth - barWidth) / 2;
             const y = paddingTop + plotHeight - barHeight;
             const isHighUsage = dailyLimit ? (day.used / dailyLimit) >= 0.9 : false;
@@ -122,8 +123,8 @@ export const UsageChart: React.FC<UsageChartProps> = ({ data, dailyLimit }) => {
                   y={y}
                   width={barWidth}
                   height={barHeight}
-                  rx="4"
-                  className={`chart-bar ${isHighUsage ? 'is-high' : 'is-normal'}`}
+                  rx="2"
+                  className={`chart-bar ${isZero ? 'is-zero' : isHighUsage ? 'is-high' : 'is-normal'}`}
                   tabIndex={0}
                   role="graphics-symbol"
                   aria-label={ariaText}

@@ -139,7 +139,8 @@
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  width: 330px;
+  width: 380px;
+  max-width: 90vw;
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -172,13 +173,56 @@
   border-radius: 9999px;
 }
 
+.dropdown-search-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  margin: 6px 0 4px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.dropdown-search-icon {
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.dropdown-search-input {
+  border: none;
+  background: transparent;
+  outline: none;
+  width: 100%;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+.dropdown-search-clear {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 2px;
+  color: #94a3b8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+}
+
+.dropdown-search-clear:hover {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
 .dropdown-items-list {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  padding-top: 6px;
-  max-height: 260px;
+  padding-top: 4px;
+  max-height: 280px;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .dropdown-empty-msg {
@@ -199,6 +243,8 @@
   cursor: pointer;
   text-align: left;
   transition: background 0.12s ease;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .dropdown-repo-btn:hover {
@@ -208,17 +254,26 @@
 .repo-btn-info {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  margin-right: 8px;
 }
 
 .repo-btn-name {
   font-size: 13px;
   font-weight: 600;
   color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .repo-btn-meta {
   font-size: 11px;
   color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .btn-connect-tag {
@@ -228,6 +283,8 @@
   background: #e0f2fe;
   padding: 3px 8px;
   border-radius: 6px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* 3. Search Toolbar */

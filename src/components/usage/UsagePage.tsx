@@ -165,7 +165,7 @@ export const UsagePage: React.FC = () => {
           </div>
           <div className="arch-card-content">
             <div className="arch-badge-row">
-              <span className="arch-badge-tier">Developer Pro Plan</span>
+              <span className="arch-badge-tier">BYOK Gemini Engine</span>
               <span className="arch-badge-quota">500,000 tokens / day</span>
               <span className="arch-badge-reset">Resets daily at 00:00 UTC</span>
             </div>
@@ -181,14 +181,14 @@ export const UsagePage: React.FC = () => {
             <span className="stage-pill-num">1</span>
             <div className="stage-pill-info">
               <strong className="stage-pill-name">Investigation</strong>
-              <span className="stage-pill-model">Claude 3.5 Sonnet</span>
+              <span className="stage-pill-model">Gemini 2.5 Flash</span>
             </div>
           </div>
           <div className="arch-stage-pill">
             <span className="stage-pill-num">2</span>
             <div className="stage-pill-info">
               <strong className="stage-pill-name">Patch Synthesis</strong>
-              <span className="stage-pill-model">Claude 3.5 Sonnet</span>
+              <span className="stage-pill-model">Gemini 2.5 Flash / Pro</span>
             </div>
           </div>
           <div className="arch-stage-pill">
@@ -313,13 +313,24 @@ export const UsagePage: React.FC = () => {
 
           {/* Quota Efficiency & Economic Value Strip */}
           <section className="usage-economics-strip" aria-label="AI cost and quota efficiency metrics">
-            <div className="econ-card">
-              <div className="econ-badge">Cost Efficiency</div>
-              <div className="econ-stat-val">~18.2K <span className="econ-unit">tokens / fix</span></div>
-              <p className="econ-desc">
-                Average cost is ~$0.05 per verified PR, saving ~99% compared to manual dev triage hours.
-              </p>
-            </div>
+            {(() => {
+              const totalRuns = usage.byRepo?.reduce((sum, r) => sum + r.runs, 0) || 0;
+              const avgTokensPerFix = totalRuns > 0 ? Math.round(usage.used / totalRuns) : 0;
+              return (
+                <div className="econ-card">
+                  <div className="econ-badge">Cost Efficiency</div>
+                  <div className="econ-stat-val">
+                    {totalRuns > 0 ? `~${formatTokenCount(avgTokensPerFix)}` : '0'}{' '}
+                    <span className="econ-unit">tokens / fix</span>
+                  </div>
+                  <p className="econ-desc">
+                    {totalRuns > 0
+                      ? `Average cost is ~${formatTokenCount(avgTokensPerFix)} tokens per verified PR.`
+                      : 'Telemetry standing by. Once CI failures are investigated, average cost per fix is tracked here.'}
+                  </p>
+                </div>
+              );
+            })()}
 
             <div className="econ-card">
               <div className="econ-badge badge-green">Zero-Waste CI</div>

@@ -124,7 +124,7 @@ export const SettingsPage: React.FC = () => {
     triggerSavedFeedback();
   };
 
-  const selectedModelObj = models.find((m) => m.id === (settings?.geminiModel || 'gemini-2.5-flash'));
+  const selectedModelObj = models.find((m) => m.id === (settings?.geminiModel || 'gemini-3.8-flash'));
 
   const handleRemoveRepo = async (repoId: string) => {
     setConfirmRemoveId(null);
@@ -397,16 +397,16 @@ export const SettingsPage: React.FC = () => {
                 <select
                   id="select-gemini-model"
                   className="text-input-field"
-                  value={settings.geminiModel || 'gemini-2.5-flash'}
+                  value={settings.geminiModel || 'gemini-3.8-flash'}
                   onChange={handleModelChange}
                   disabled={isLoadingModels || models.length === 0}
                 >
                   {models.length === 0 ? (
-                    <option value="gemini-2.5-flash">gemini-2.5-flash (Default)</option>
+                    <option value="gemini-3.8-flash">gemini-3.8-flash (Default)</option>
                   ) : (
                     models.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.displayName || m.id} {m.id.includes('2.5-flash') ? '(Recommended)' : ''}
+                        {m.displayName || m.id} {m.id.includes('3.8-flash') ? '(Recommended)' : ''}
                       </option>
                     ))
                   )}

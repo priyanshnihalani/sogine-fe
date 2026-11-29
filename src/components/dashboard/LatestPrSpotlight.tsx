@@ -8,6 +8,7 @@ import {
   Clock,
   Layers,
   ShieldCheck,
+  GitPullRequest,
 } from 'lucide-react';
 import type { Run } from '../../types';
 import './LatestPrSpotlight.css';
@@ -17,7 +18,31 @@ interface LatestPrSpotlightProps {
 }
 
 export const LatestPrSpotlight: React.FC<LatestPrSpotlightProps> = ({ run }) => {
-  if (!run) return null;
+  if (!run) {
+    return (
+      <div className="pr-spotlight-card pr-spotlight-empty">
+        <div className="spotlight-top-badge-row">
+          <div className="spotlight-badge-left">
+            <span className="spotlight-verified-chip" style={{ background: '#f8fafc', borderColor: '#e2e8f0', color: '#64748b' }}>
+              <GitPullRequest size={13} style={{ color: '#94a3b8' }} />
+              <span>Verified Pull Requests</span>
+            </span>
+            <span className="sandbox-node-tag">Docker Sandbox Armed</span>
+          </div>
+        </div>
+
+        <div className="spotlight-content-body">
+          <h4 className="spotlight-title">No pull requests opened yet</h4>
+          <p className="spotlight-rootcause" style={{ color: '#64748b' }}>
+            Standing by on connected repositories. When a CI failure is intercepted and verified in the Docker sandbox, the generated pull request and diff telemetry will be highlighted here.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const turnaroundText = run.duration ? `${run.duration} turnaround` : 'running...';
+  const prLabel = run.prNumber ? `PR #${run.prNumber}` : 'PR';
 
   return (
     <div className="pr-spotlight-card">
@@ -32,14 +57,14 @@ export const LatestPrSpotlight: React.FC<LatestPrSpotlightProps> = ({ run }) => 
 
         <div className="spotlight-time-tag">
           <Clock size={12} />
-          <span>{run.duration || '42s'} turnaround</span>
+          <span>{turnaroundText}</span>
         </div>
       </div>
 
       <div className="spotlight-content-body">
-        <h4 className="spotlight-title">{run.commitMessage}</h4>
+        <h4 className="spotlight-title">{run.commitMessage || 'CI build failure fix'}</h4>
         <p className="spotlight-rootcause">
-          <strong>Root Cause:</strong> {run.rootCause}
+          <strong>Root Cause:</strong> {run.rootCause || 'Investigating regression'}
         </p>
 
         {/* Metadata Badges */}
@@ -77,13 +102,13 @@ export const LatestPrSpotlight: React.FC<LatestPrSpotlightProps> = ({ run }) => 
             rel="noopener noreferrer"
             className="btn-spotlight-gh"
           >
-            <span>Review PR #{run.prNumber || 42} on GitHub</span>
+            <span>Review {prLabel} on GitHub</span>
             <ExternalLink size={12} />
           </a>
         ) : (
           <span className="spotlight-pr-pending">
             <ShieldCheck size={13} />
-            PR #{run.prNumber || 42} opened on GitHub
+            <span>{prLabel} opened on GitHub</span>
           </span>
         )}
 

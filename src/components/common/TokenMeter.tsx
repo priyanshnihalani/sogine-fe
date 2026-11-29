@@ -62,7 +62,7 @@ export const TokenMeter: React.FC = () => {
   }
 
   const limit = usage?.limit.daily ?? null;
-  const used = usage?.used ?? 182400;
+  const used = usage?.used ?? 0;
   const remaining = usage?.remaining ?? (limit !== null ? Math.max(0, limit - used) : null);
   const state = getUsageState(used, limit);
   const percentUsed = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;

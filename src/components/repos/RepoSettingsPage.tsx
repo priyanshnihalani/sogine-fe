@@ -12,12 +12,11 @@ import {
   Trash2,
   Lock,
   Globe,
-  Sparkles,
   Bot,
   AlertTriangle,
   CheckCircle2,
 } from 'lucide-react';
-import type { Repo, EnvVar } from '../../types';
+import type { Repo, EnvVar, GeminiTextModel } from '../../types';
 import { api } from '../../services/api';
 import Skeleton from '../common/Skeleton';
 import TypedConfirmDialog from '../settings/TypedConfirmDialog';
@@ -41,7 +40,8 @@ export const RepoSettingsPage: React.FC = () => {
   const [onlyWatchedBranches, setOnlyWatchedBranches] = useState(true);
   const [autoFixMode, setAutoFixMode] = useState<'auto_pr' | 'draft_pr' | 'triage_only'>('auto_pr');
   const [testCommand, setTestCommand] = useState('');
-  const [aiModel, setAiModel] = useState<'gemini' | 'groq'>('gemini');
+  const [aiModel, setAiModel] = useState<string>('gemini-3.8-flash');
+  const [availableModels, setAvailableModels] = useState<GeminiTextModel[]>([]);
   const [prPrefix, setPrPrefix] = useState('soigne/fix-');
   const [autoLabels, setAutoLabels] = useState('soigne-verified, automated-fix');
 
@@ -81,7 +81,7 @@ export const RepoSettingsPage: React.FC = () => {
         setOnlyWatchedBranches(data.onlyWatchedBranches !== false);
         setAutoFixMode(data.autoFixMode || 'auto_pr');
         setTestCommand(data.testCommand || (data.language === 'TypeScript' ? 'npm test' : 'pytest'));
-        setAiModel(data.aiModel || 'gemini');
+        setAiModel(data.aiModel || 'gemini-3.8-flash');
         setPrPrefix(data.prPrefix || 'soigne/fix-');
         setAutoLabels(data.autoLabels || 'soigne-verified, automated-fix');
         setSecrets(data.envVars || []);
@@ -93,6 +93,11 @@ export const RepoSettingsPage: React.FC = () => {
 
   useEffect(() => {
     loadRepo();
+    api.settings.getAvailableModels().then((res) => {
+      if (res.models && res.models.length > 0) {
+        setAvailableModels(res.models);
+      }
+    }).catch(() => {});
   }, [loadRepo]);
 
   const triggerSavedFeedback = (msg = 'Changes saved') => {
@@ -414,39 +419,37 @@ export const RepoSettingsPage: React.FC = () => {
 
           <div className="form-field-group">
             <label htmlFor="repo-ai-model" className="form-label">
-              AI Provider &amp; Model Engine
+              Gemini Reasoning Model Engine (BYOK)
             </label>
-            <div className="ai-model-selector-row">
-              <button
-                type="button"
-                className={`btn-model-choice ${aiModel === 'gemini' ? 'is-selected' : ''}`}
-                onClick={() => {
-                  setAiModel('gemini');
-                  handleSaveField({ aiModel: 'gemini' });
-                }}
-              >
-                <Sparkles size={14} className="model-sparkle" />
-                <div className="model-choice-text">
-                  <span className="model-name">Gemini 2.5 Flash</span>
-                  <span className="model-sub">Sub-minute turnarounds &amp; token efficient</span>
-                </div>
-              </button>
-
-              <button
-                type="button"
-                className={`btn-model-choice ${aiModel === 'groq' ? 'is-selected' : ''}`}
-                onClick={() => {
-                  setAiModel('groq');
-                  handleSaveField({ aiModel: 'groq' });
-                }}
-              >
-                <Bot size={14} className="model-sparkle" />
-                <div className="model-choice-text">
-                  <span className="model-name">Groq Llama 3.3 70B</span>
-                  <span className="model-sub">Deep AST reasoning &amp; low latency inference</span>
-                </div>
-              </button>
-            </div>
+            <select
+              id="repo-ai-model"
+              className="form-text-input font-mono"
+              value={aiModel}
+              onChange={(e) => {
+                const chosen = e.target.value;
+                setAiModel(chosen);
+                handleSaveField({ aiModel: chosen });
+              }}
+            >
+              {availableModels.length === 0 ? (
+                <>
+                  <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+                  <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                  <option value="gemini-3.1-pro-preview">gemini-3.1-pro-preview</option>
+                  <option value="gemini-flash-latest">gemini-flash-latest</option>
+                  <option value="gemini-pro-latest">gemini-pro-latest</option>
+                </>
+              ) : (
+                availableModels.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.displayName || m.id} ({m.id}) {m.id.includes('3.8-flash') ? '— Recommended' : ''}
+                  </option>
+                ))
+              )}
+            </select>
+            <span className="form-hint-text">
+              Select any model enabled on your Google Gemini API key. Your chosen model is used directly without code modification.
+            </span>
           </div>
         </div>
       </section>

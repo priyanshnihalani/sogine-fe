@@ -17,11 +17,18 @@ export const UsageCard: React.FC<UsageCardProps> = ({ usage }) => {
   const navigate = useNavigate();
 
   const limit = usage?.limit.daily ?? 500000;
-  const used = usage?.used ?? 182400;
+  const used = usage?.used ?? 0;
   const remaining = usage?.remaining ?? Math.max(0, limit - used);
   const percentUsed = Math.min(100, Math.round((used / limit) * 100));
   const state = getUsageState(used, limit);
-  const resetsInText = usage ? formatTimeUntil(usage.resetsAt) : '6h 12m';
+
+  // Dynamic reset until midnight if resetsAt not loaded yet
+  const defaultReset = () => {
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    return midnight.toISOString();
+  };
+  const resetsInText = formatTimeUntil(usage?.resetsAt || defaultReset());
 
   const tooltipText = `${formatExactTokens(remaining)} of ${formatExactTokens(limit)} remaining today. Resets in ${resetsInText}. Click to view usage details.`;
 

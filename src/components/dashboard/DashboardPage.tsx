@@ -89,7 +89,7 @@ export const DashboardPage: React.FC = () => {
 
   // Find latest verified PR for Spotlight
   const latestVerifiedPr = useMemo(() => {
-    return runs.find((r) => (r.status === 'PR opened' || r.status === 'Merged') && r.patch) || runs[0] || null;
+    return runs.find((r) => (r.status === 'PR opened' || r.status === 'Merged') && r.patch) || null;
   }, [runs]);
 
   // Filter runs based on segmented control
@@ -146,16 +146,16 @@ export const DashboardPage: React.FC = () => {
 
         <div className="agent-banner-telemetry">
           <div className="telemetry-item">
-            <span className="telemetry-label">Webhook Latency</span>
-            <span className="telemetry-val">18ms <span className="telemetry-sub">(nominal)</span></span>
+            <span className="telemetry-label">Monitored Repos</span>
+            <span className="telemetry-val">{repos.filter((r) => r.monitored).length} Active</span>
           </div>
           <div className="telemetry-item">
-            <span className="telemetry-label">Sandbox Workers</span>
-            <span className="telemetry-val">3 Ready <span className="telemetry-sub">(idle)</span></span>
+            <span className="telemetry-label">Sandbox Engine</span>
+            <span className="telemetry-val">Docker v2.4 <span className="telemetry-sub">(ready)</span></span>
           </div>
           <div className="telemetry-item">
-            <span className="telemetry-label">Security Sandbox</span>
-            <span className="telemetry-val">Isolated CPU/Mem</span>
+            <span className="telemetry-label">Webhook Listener</span>
+            <span className="telemetry-val">Armed &amp; Listening</span>
           </div>
         </div>
       </section>
@@ -202,15 +202,15 @@ export const DashboardPage: React.FC = () => {
       <section className="dashboard-intel-grid" aria-label="Autonomous operations & healing intelligence">
         {/* Left Column: Velocity Chart + Latest Verified PR Spotlight */}
         <div className="intel-col-main">
-          <HealingVelocityChart />
+          <HealingVelocityChart runs={runs} />
           <LatestPrSpotlight run={latestVerifiedPr} />
         </div>
 
         {/* Right Column: Repos Health Watch + Sandbox Fleet + Root Cause */}
         <div className="intel-col-side">
           <RepoHealthWidget repos={repos} />
-          <SandboxFleetWidget />
-          <RootCauseWidget />
+          <SandboxFleetWidget repos={repos} />
+          <RootCauseWidget runs={runs} />
         </div>
       </section>
 

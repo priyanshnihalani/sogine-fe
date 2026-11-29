@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Check, Copy, XCircle } from 'lucide-react';
+import { Check, Copy, XCircle, Terminal } from 'lucide-react';
 import type { Run } from '../../types';
 import { api } from '../../services/api';
 import useRunPolling from '../../hooks/useRunPolling';
@@ -11,10 +11,11 @@ import ConfirmDialog from '../common/ConfirmDialog';
 import DiffCard from '../common/DiffCard';
 import Breadcrumb from '../common/Breadcrumb';
 import PipelineTimeline from './PipelineTimeline';
+import TerminalStream from './TerminalStream';
 import './RunDetailPage.css';
 
-type DetailTab = 'root_cause' | 'patch' | 'sandbox' | 'reasoning';
-const TAB_ORDER: DetailTab[] = ['root_cause', 'patch', 'sandbox', 'reasoning'];
+type DetailTab = 'terminal' | 'root_cause' | 'patch' | 'sandbox' | 'reasoning';
+const TAB_ORDER: DetailTab[] = ['terminal', 'root_cause', 'patch', 'sandbox', 'reasoning'];
 
 export const RunDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -24,7 +25,7 @@ export const RunDetailPage: React.FC = () => {
   // Tab state synced to URL (?tab=...)
   const initialTabParam = searchParams.get('tab') as DetailTab | null;
   const initialTab: DetailTab =
-    initialTabParam && TAB_ORDER.includes(initialTabParam) ? initialTabParam : 'root_cause';
+    initialTabParam && TAB_ORDER.includes(initialTabParam) ? initialTabParam : 'terminal';
 
   const [activeTab, setActiveTab] = useState<DetailTab>(initialTab);
   const [run, setRun] = useState<Run | null>(null);
@@ -90,9 +91,20 @@ export const RunDetailPage: React.FC = () => {
     return () => document.removeEventListener('mousedown', handleOutsideClick);
   }, []);
 
-  // 1. Instant SSE Stream: Updates immediately when steps or patches progress
-  useRunSSE(id, (_event) => {
-    fetchRun(true);
+  // 1. Instant SSE Stream: Updates immediately when steps, logs, or patches progress
+  useRunSSE(id, (event, data) => {
+    if (event === 'terminal_log' && data) {
+      setRun((prev) => {
+        if (!prev) return prev;
+        const currentLogs = prev.terminalLogs ?? [];
+        return {
+          ...prev,
+          terminalLogs: [...currentLogs, data],
+        };
+      });
+    } else {
+      fetchRun(true);
+    }
   });
 
   // 2. Backup Polling: Relaxes from 4s to 30s as a fallback while in progress
@@ -344,16 +356,40 @@ export const RunDetailPage: React.FC = () => {
                 onClick={() => handleTabChange(tab)}
                 onKeyDown={(e) => handleTabKeyDown(e, tab)}
               >
-                {tab === 'root_cause'
-                  ? 'Root cause'
-                  : tab === 'patch'
-                  ? 'Proposed patch'
-                  : tab === 'sandbox'
-                  ? 'Sandbox results'
-                  : 'Agent reasoning'}
+                {tab === 'terminal' ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                    <Terminal size={14} />
+                    Live Terminal
+                  </span>
+                ) : tab === 'root_cause' ? (
+                  'Root cause'
+                ) : tab === 'patch' ? (
+                  'Proposed patch'
+                ) : tab === 'sandbox' ? (
+                  'Sandbox results'
+                ) : (
+                  'Agent reasoning'
+                )}
               </button>
             ))}
           </div>
+
+          {/* Tab 0: Live Terminal */}
+          {activeTab === 'terminal' && (
+            <div className="tab-pane-card tab-pane-terminal" id="pane-terminal" role="tabpanel" aria-labelledby="tab-terminal">
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '8px' }}>
+                <h3 className="pane-heading" style={{ margin: 0 }}>Autonomous Execution Stream</h3>
+                <span style={{ fontSize: '12px', color: '#64748b' }}>
+                  Real-time pipeline actions, LLM reasoning, and Docker verification logs
+                </span>
+              </div>
+              <TerminalStream
+                logs={run.terminalLogs ?? []}
+                isRunning={run.status === 'Investigating' || run.status === 'Patching' || run.status === 'Verifying'}
+                runId={run.id}
+              />
+            </div>
+          )}
 
           {/* Tab 1: Root Cause */}
           {activeTab === 'root_cause' && (

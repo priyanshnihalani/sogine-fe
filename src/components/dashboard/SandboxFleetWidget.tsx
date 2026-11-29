@@ -1,40 +1,35 @@
 import React from 'react';
 import { Server, Terminal } from 'lucide-react';
+import type { Repo } from '../../types';
 import './SandboxFleetWidget.css';
 
-interface WorkerNode {
-  id: string;
-  name: string;
-  runtime: string;
-  status: 'active' | 'idle';
-  currentTask: string;
+interface SandboxFleetWidgetProps {
+  repos?: Repo[];
 }
 
-const FLEET_NODES: WorkerNode[] = [
-  {
-    id: 'sbx-01',
-    name: 'Worker Node 01',
-    runtime: 'Node 20 / Docker v2.4',
-    status: 'idle',
-    currentTask: 'Idle & Armed for webhook ingestion',
-  },
-  {
-    id: 'sbx-02',
-    name: 'Worker Node 02',
-    runtime: 'Python 3.11 / Pytest',
-    status: 'idle',
-    currentTask: 'Idle & Armed for sandbox regression test',
-  },
-  {
-    id: 'sbx-03',
-    name: 'Worker Node 03',
-    runtime: 'Go 1.22 / Testify',
-    status: 'idle',
-    currentTask: 'Idle & Armed for build verification',
-  },
-];
+export const SandboxFleetWidget: React.FC<SandboxFleetWidgetProps> = ({ repos = [] }) => {
+  const monitored = repos.filter((r) => r.monitored);
 
-export const SandboxFleetWidget: React.FC = () => {
+  const nodes = monitored.length > 0
+    ? monitored.map((r, idx) => ({
+        id: `node-${r.id}`,
+        name: `Sandbox Worker ${idx + 1}`,
+        runtime: `${r.language || 'Node.js 22'} / Docker Alpine`,
+        status: 'active' as const,
+        currentTask: `Armed for ${r.name} webhook events`,
+      }))
+    : [
+        {
+          id: 'sbx-idle',
+          name: 'Docker Sandbox Engine',
+          runtime: 'Docker Engine (Local)',
+          status: 'idle' as const,
+          currentTask: 'Standing by — Connect a repository to arm runners',
+        },
+      ];
+
+  const activeCount = monitored.length;
+
   return (
     <div className="sandbox-fleet-widget-card">
       <div className="fleet-widget-header">
@@ -44,12 +39,12 @@ export const SandboxFleetWidget: React.FC = () => {
         </div>
         <span className="fleet-status-pill">
           <span className="fleet-pulse-dot" />
-          <span>3 Nodes Armed</span>
+          <span>{activeCount > 0 ? `${activeCount} Worker${activeCount > 1 ? 's' : ''} Armed` : 'Engine Ready'}</span>
         </span>
       </div>
 
       <div className="fleet-nodes-list">
-        {FLEET_NODES.map((node) => (
+        {nodes.map((node) => (
           <div key={node.id} className="fleet-node-item">
             <div className="node-icon-frame">
               <Terminal size={13} />

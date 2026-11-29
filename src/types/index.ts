@@ -51,6 +51,14 @@ export interface AgentReasoningStep {
   timestamp: string;
 }
 
+export type TerminalLogLevel = 'info' | 'success' | 'warn' | 'error' | 'tool' | 'docker';
+
+export interface TerminalLogEntry {
+  line: string;
+  level: TerminalLogLevel;
+  timestamp: string;
+}
+
 export interface Run {
   id: string;
   repo: string;
@@ -72,6 +80,7 @@ export interface Run {
   reasoningSteps?: AgentReasoningStep[];
   failureReason?: string;
   humanRecommendation?: string;
+  terminalLogs?: TerminalLogEntry[];
 }
 
 export interface Repo {
@@ -88,7 +97,7 @@ export interface Repo {
   onlyWatchedBranches?: boolean;
   autoFixMode?: 'auto_pr' | 'draft_pr' | 'triage_only';
   testCommand?: string;
-  aiModel?: 'gemini' | 'groq';
+  aiModel?: string;
   prPrefix?: string;
   autoLabels?: string;
   envVars?: EnvVar[];
